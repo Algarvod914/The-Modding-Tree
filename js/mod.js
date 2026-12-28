@@ -14,16 +14,19 @@ let modInfo = {
 	discordName: "",
 	discordLink: "",
 	initialStartPoints: new Decimal (10), // Used for hard resets and new players
-	offlineLimit: 0.2,  // In hours
+	offlineLimit: 0,  // In hours
 }
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.5",
-	name: "Symbiosis",
+	num: "0.6",
+	name: "Genetic Engineering",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v0.6</h3><br>
+		- Added 1 Layer and Expanded existing ones
+		<br>
 	<h3>v0.5</h3><br>
 		- Added 1 Layer and Some content
 		<br>

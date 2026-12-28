@@ -513,7 +513,7 @@ addLayer("p", {
 
     upgrades: {
         11: {
-            title: "File Poop Number II",
+            title: "File Poop Number III",
             description: "Claire: Ewww your house smells like poop what in the hell are you doing with these flies, you shown her your new pet, You: Look this is my plant and It's very hungry x1e123 Poop",
             cost: new Decimal("1e28900"),
             style: {
@@ -533,6 +533,7 @@ addLayer("p", {
         let keep = [];
         if(hasUpgrade('e',11)) keep.push("milestones");
         if(hasUpgrade('s',11)) keep.push("upgrades");
+        if(hasMilestone('s',1)) keep.push("milestones");
 
         if(layers[resettingLayer].row > this.row) {
             layerDataReset("p",keep)
@@ -590,6 +591,7 @@ addLayer("m", {
         if (hasUpgrade('s', 23)) mult = mult.times(upgradeEffect('s',23));
         if(hasUpgrade("m", 81)) mult = mult.times(1e100);
         if(hasUpgrade("v", 11)) mult = mult.times(1e50);
+        if (hasUpgrade('vi', 51)) mult = mult.times(upgradeEffect('vi',51));
         return mult
     },
     
@@ -625,6 +627,7 @@ addLayer("m", {
         if (hasUpgrade("e", 73)) keep.push("upgrades");
         if (hasUpgrade("e", 73)) keep.push("milestones");
         if(hasUpgrade('s',11)) keep.push("upgrades");
+        if(hasMilestone('s',1)) keep.push("milestones");
             
 
         if(layers[resettingLayer].row > this.row) {
@@ -1180,6 +1183,7 @@ addLayer("v", {
     row: 2, // Row the layer is in on the tree (0 is the first row)
     autoPrestige(){return hasUpgrade('e',53) || hasUpgrade('s',23)},
     resetsNothing(){return hasUpgrade('e',53) || hasUpgrade('s',23)},
+    canBuyMax() {return hasUpgrade('e',53) || hasUpgrade('s',23)},
     milestones: {
         1: {
             requirementDescription: "1 Variety: Fruit Fly",
@@ -1283,6 +1287,22 @@ addLayer("e", {
         if (hasUpgrade('s', 44)) mult = mult.times(1000);
         if (hasUpgrade('s', 46)) mult = mult.times(upgradeEffect('s',46));
         if (hasUpgrade('vi', 43)) mult = mult.times("1e5");
+        if (hasUpgrade('vi', 44)) mult = mult.times(upgradeEffect('vi',44));
+        if (hasUpgrade('s', 53)) mult = mult.times("1e7");
+        if (hasUpgrade('vi', 46)) mult = mult.times("1e10");
+        if (hasUpgrade('s', 55)) mult = mult.times("1e7");
+        if (hasUpgrade('vi', 53)) mult = mult.times(upgradeEffect('vi',53));
+        if (hasUpgrade('vi', 55)) mult = mult.times("1e9");
+        if (hasUpgrade('vi', 56)) mult = mult.times("1e5");
+        if (hasUpgrade('vi', 57)) mult = mult.times("1e5");
+        if (hasUpgrade('u', 36)) mult = mult.times("1e9");
+        if (hasUpgrade('u', 47)) mult = mult.times(upgradeEffect('u',47));
+        if (hasUpgrade('u', 51)) mult = mult.times(upgradeEffect('u',51));
+        if (hasUpgrade('vi', 63)) mult = mult.times("1e15");
+        if (hasUpgrade('ge', 24)) mult = mult.times("1e30");
+        if (hasUpgrade('ge', 27)) mult = mult.times("1e25");
+        if (hasUpgrade('ge', 44)) mult = mult.times(upgradeEffect('ge',44));
+        if (hasUpgrade('ge', 51)) mult = mult.times("1e30");
         return mult
     },
     
@@ -1906,13 +1926,22 @@ addLayer("u", {
         if (hasUpgrade("s", 36)) rate = rate.mul(upgradeEffect("s", 36));
         if (hasUpgrade("s", 43)) rate = rate.mul(upgradeEffect("s", 43));
         if (hasUpgrade("vi", 35)) rate = rate.mul(upgradeEffect("vi", 35));
+        if (hasUpgrade("vi", 52)) rate = rate.mul(upgradeEffect("vi", 52));
+        if (hasUpgrade("vi", 57)) rate = rate.mul("1e5");
+        if (hasUpgrade("u", 33)) rate = rate.mul(500);
+        if (hasUpgrade("u", 34)) rate = rate.mul(upgradeEffect("u", 34));
+        if (hasUpgrade("u", 35)) rate = rate.mul(upgradeEffect("u", 35));
+        if (hasUpgrade("u", 37)) rate = rate.mul(upgradeEffect("u", 37));
+        if (hasUpgrade("u", 41)) rate = rate.mul(upgradeEffect("u", 41));
 
         return rate
     },
     doReset(resettingLayer) {
         let keep = [];
 
+
         if(hasMilestone('s',4)) keep.push("upgrades");
+        if(hasMilestone('s',4)) keep.push("rrna");
 
         if(layers[resettingLayer].row > this.row) {
             layerDataReset("u",keep)
@@ -1935,9 +1964,18 @@ addLayer("u", {
         if (player.u.unlocked) {
             player.u.mrna = player.u.mrna.add(this.mrnaGain().mul(diff))
         }
+        if (hasMilestone('ge', 2)) {
+            let pendingGain = this.rRNAGain();
+            
+            if (pendingGain.gt(0)) {
+                let passiveGain = pendingGain.mul(diff);
+                player.u.rrna = player.u.rrna.add(passiveGain);
+            }
+        }
     },
     autoPrestige(){return hasMilestone('s',2)},
     resetsNothing(){return hasMilestone('s',2)},
+    canBuyMax(){return hasMilestone('s',2)},
 
     tabFormat: [
         "main-display",
@@ -1947,13 +1985,72 @@ addLayer("u", {
             return `You have <h2 style='color: #8A2BE2;'>${format(player.u.mrna)}</h2> mRNA 
                     <br><small>(+${format(layers.u.mrnaGain())}/sec based on mutations)</small>`
         }],
+        ["display-text", function() {
+            if(player.u.mrna.gte("1e308") || player.u.rrna.gt(0)) {
+                return `You have <h3 style='color: #0066ff;'>${format(player.u.rrna)}</h3> rRNA` 
+            } else {
+                return ""
+            }
+        }],
         "blank",
         "upgrades",
+        "clickables",
         "buyables"
     ],
     
 
     milestones: {},
+    rRNAGain() {
+        if (player.u.mrna.lt("1.79e308")) return new Decimal(0);
+
+        let gain = player.u.mrna.div("1.79e308").add(1).pow(0.018);
+        if (hasUpgrade('u', 42)) gain = gain.times(upgradeEffect("u", 42));
+        if (hasUpgrade('s', 62)) gain = gain.times(upgradeEffect("s", 62));
+        if (hasUpgrade('vi', 62)) gain = gain.times(upgradeEffect("vi", 62));
+        if (hasUpgrade('s', 63)) gain = gain.times(upgradeEffect("s", 63));
+        if (hasUpgrade('ge', 11)) gain = gain.times(5);
+        if (hasUpgrade('ge', 13)) gain = gain.times(upgradeEffect("ge", 13));
+        if (hasUpgrade('ge', 17)) gain = gain.times(upgradeEffect("ge", 17));
+        if (hasUpgrade('ge', 35)) gain = gain.times(upgradeEffect("ge", 35));
+        if (hasUpgrade('ge', 36)) gain = gain.times(upgradeEffect("ge", 36));
+        gain = gain.times(tmp.ge.effect)
+
+        return gain;
+    },
+
+    clickables: {
+        11: {
+            title: "Translate",
+            display() {
+                let gain = layers.u.rRNAGain();
+                return `Reset Everything Symbiosis does to get <b>${format(gain)}</b> rRNA<br>
+                        Requires at least 1.79e308 mRNA to reset`;
+            },
+            canClick() {
+                return layers.u.rRNAGain().gte(1);
+            },
+            onClick() {
+                let gain = layers.u.rRNAGain();
+
+                player.u.rrna = player.u.rrna.add(gain);
+
+                layerDataReset("vi",["upgrades","milestones","deadFlies"]);
+                layerDataReset("e",["upgrades","milestones"]);
+                layerDataReset("u",["upgrades","milestones","rrna"]);
+                doReset("s",true)
+                player.vi.infectedFlies = new Decimal(0);
+                if(!hasMilestone('s',10)) {
+                    player.vi.virions = new Decimal(1);
+                } else if(hasMilestone('s',10)) {
+                    player.vi.virions = new Decimal("1e800");
+                }
+                
+                player.vi.timer = 0;
+            },
+            style: { "height": "200px", "width": "220px", "border-radius": "10px", "background-color": "#0066ff" },
+            unlocked() {return hasMilestone("s",12)}
+        },
+    },
 
     upgrades:{
         11: {
@@ -2159,6 +2256,266 @@ addLayer("u", {
             effectDisplay() { return `${format(this.effect())}x` },
             unlocked() { return hasUpgrade("e", 111) },
         },
+        33: {
+            title: "Ribosome Inflation",
+            description: "x500 mRNA",
+            cost: new Decimal("1"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.u },
+            unlocked() {return hasMilestone("s", 12)}
+        },
+        34: {
+            title: "Protein Emitter",
+            description: "mRNA boosts itself",
+            cost: new Decimal("2"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.u.mrna.add(1).pow(0.015)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",33)}
+        },
+        35: {
+            title: "x2 Eyes",
+            description: "Nutrients boost mRNA",
+            cost: new Decimal("5"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.s.nutrients.add(1).pow(0.23)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",34)}
+        },
+        36: {
+            title: "Mitochondria explosion",
+            description: "x1e9 DNA",
+            cost: new Decimal("9"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",35)}
+        },
+        37: {
+            title: "Mitochondria explosion",
+            description: "Dead Flies Boost mRNA",
+            cost: new Decimal("18"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.vi.deadFlies.add(1).pow(0.7);
+                eff = softcap(eff,new Decimal(1e16),0.15)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",36)}
+        },
+        41: {
+            title: "RNA shattering",
+            description: "rRNA boosts mRNA",
+            cost: new Decimal("30"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.u.rrna.add(1).pow(10);
+                eff = softcap(eff,new Decimal(4e3),0.15)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",37)}
+        },
+        42: {
+            title: "Tenth Stomach",
+            description: "rRNA boosts itself",
+            cost: new Decimal("50"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.u.rrna.add(1).pow(0.3);
+                eff = softcap(eff,new Decimal(1e5),0.15)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",41)}
+        },
+        43: {
+            title: "Ectogenesis",
+            description: "rRNA boosts Dead Flies",
+            cost: new Decimal("200"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.u.rrna.add(1).pow(0.2);
+                eff = softcap(eff,new Decimal(1e5),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",42)}
+        },
+        44: {
+            title: "ThyThymine",
+            description: "rRNA boosts Nutrients",
+            cost: new Decimal("300"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.u.rrna.add(1).pow(0.4);
+                eff = softcap(eff,new Decimal(1e5),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",43)}
+        },
+        45: {
+            title: "HexafluoUracilide",
+            description: "xF1.78e308 Flies(jk), x10 nutrients",
+            cost: new Decimal("400"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",44)}
+        },
+        46: {
+            title: "Megacytosine",
+            description: "x10 Dead Flies",
+            cost: new Decimal("20000"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",45)}
+        },
+        47: {
+            title: "Gigaguanine",
+            description: "rRNA boosts DNA",
+            cost: new Decimal("1.5e5"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.u.rrna.add(1).pow(11);
+                eff = softcap(eff,new Decimal(1e6),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",46)}
+        },
+        51: {
+            title: "Sulphate",
+            description: "Dead Flies Boost DNA",
+            cost: new Decimal("1e7"),
+            currencyDisplayName: "rRNA",
+            currencyInternalName: "rrna",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'blue'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.vi.deadFlies.add(1).pow(1.6);
+                eff = softcap(eff,new Decimal(1e25),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.u },
+            unlocked() {return hasUpgrade("u",47)}
+        },
     },
     hotkeys: [
         {key: "u", description: "U: Mutate yourself", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
@@ -2252,10 +2609,11 @@ addLayer("vi", {
 
             let current = player.vi.virions
 
-
-            if (current.gte("1e1000")) {
+            if (current.gte("1e2000")) {
+                mult = mult.pow(0)
+            }else if (current.gte("1e1000")) {
                 let over = current.log10().sub(1000).max(0).toNumber()
-                let exp = Math.max(0.0005, 0.03 / (1 + over * 0.005))
+                let exp = Math.max(0.0005, 0.01 / (1 + over * 0.004))
                 mult = mult.pow(exp)
             }else if (current.gte("1.79e308")  && !hasUpgrade("vi",41)) {
                 if (!hasUpgrade('s',41)){
@@ -2310,6 +2668,12 @@ addLayer("vi", {
         if (hasUpgrade('vi', 37)) gain = gain.times(upgradeEffect("vi", 37));
         if (hasUpgrade('vi', 41)) gain = gain.times(100);
         if (hasUpgrade('vi', 42)) gain = gain.times(10000);
+        if (hasUpgrade('s', 51)) gain = gain.times(1000);
+        if (hasUpgrade('s', 52)) gain = gain.times(upgradeEffect("s", 52));
+        if (hasUpgrade('vi', 47)) gain = gain.times(10000);
+        if (hasUpgrade('s', 61)) gain = gain.times(upgradeEffect("s", 61));
+        if (hasUpgrade('vi', 56)) gain = gain.times(10000);
+        if (hasUpgrade('vi', 61)) gain = gain.times(upgradeEffect("vi", 61));
 
         return gain;
     },
@@ -2318,6 +2682,16 @@ addLayer("vi", {
         if (player.vi.infectedFlies.lt(1e53)) return new Decimal(0);
 
         let gain = player.vi.infectedFlies.div("1e53").pow(0.1);
+        if (hasMilestone('s', 9)) gain = gain.times(2);
+        if (hasUpgrade('s', 54)) gain = gain.times(3);
+        if (hasUpgrade('s', 56)) gain = gain.times(upgradeEffect("s", 56));
+        if (hasUpgrade('vi', 54)) gain = gain.times(upgradeEffect("vi",54));
+        if (hasUpgrade('u', 43)) gain = gain.times(upgradeEffect("u",43));
+        if (hasUpgrade('u', 46)) gain = gain.times(10);
+        if (hasUpgrade('s', 63)) gain = gain.times(upgradeEffect("s", 63));
+        if (hasUpgrade('ge', 12)) gain = gain.times(4);
+        if (hasUpgrade('ge', 14)) gain = gain.times(upgradeEffect("ge", 14));
+        if (hasUpgrade('ge', 22)) gain = gain.times(upgradeEffect("ge", 22));
 
         return gain;
     },
@@ -2363,10 +2737,15 @@ addLayer("vi", {
 
                 layerDataReset("vi",["upgrades","milestones","deadFlies"]);
                 layerDataReset("e",["upgrades","milestones"]);
-                layerDataReset("u",["upgrades","milestones"]);
+                layerDataReset("u",["upgrades","milestones","rrna"]);
                 doReset("s",true)
                 player.vi.infectedFlies = new Decimal(0);
-                player.vi.virions = new Decimal(1);
+                if(!hasMilestone('s',10)) {
+                    player.vi.virions = new Decimal(1);
+                } else if(hasMilestone('s',10)) {
+                    player.vi.virions = new Decimal("1e800");
+                }
+                
                 player.vi.timer = 0;
                 setBuyableAmount("vi", 11, new Decimal(0));
                 setBuyableAmount("vi", 12, new Decimal(0));
@@ -2379,10 +2758,13 @@ addLayer("vi", {
         let keep = [];
 
         if(hasMilestone('s',4)) keep.push("upgrades");
-        keep.push("deadFlies");
+        if(hasMilestone('s',4)) keep.push("deadFlies");
 
         if(layers[resettingLayer].row > this.row) {
             layerDataReset("vi",keep)
+            if(hasMilestone("s",11)){
+                player.vi.virions = new Decimal("1e800");
+            }
         }
     },
 
@@ -2626,8 +3008,12 @@ addLayer("vi", {
             cost: new Decimal("1"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             currencyLocation() { return player.vi },
             unlocked() {return hasMilestone("s", 8)}
@@ -2638,8 +3024,12 @@ addLayer("vi", {
             cost: new Decimal("2"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             currencyLocation() { return player.vi },
             unlocked() {return hasUpgrade("vi", 31)}
@@ -2650,8 +3040,12 @@ addLayer("vi", {
             cost: new Decimal("3"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             currencyLocation() { return player.vi },
             unlocked() {return hasUpgrade("vi", 32)}
@@ -2662,8 +3056,12 @@ addLayer("vi", {
             cost: new Decimal("6"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             currencyLocation() { return player.vi },
             unlocked() {return hasUpgrade("vi", 33)}
@@ -2674,8 +3072,12 @@ addLayer("vi", {
             cost: new Decimal("10"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             effect() {
                 let eff = player.vi.deadFlies.add(1).pow(2)
@@ -2692,8 +3094,12 @@ addLayer("vi", {
             cost: new Decimal("15"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             effect() {
                 let eff = player.vi.deadFlies.add(1).pow(0.2)
@@ -2709,8 +3115,12 @@ addLayer("vi", {
             cost: new Decimal("20"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             effect() {
                 let eff = player.vi.deadFlies.add(1).pow(1.1)
@@ -2727,8 +3137,12 @@ addLayer("vi", {
             cost: new Decimal("30"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             currencyLocation() { return player.vi },
             unlocked() {return hasUpgrade("vi", 37)}
@@ -2739,8 +3153,12 @@ addLayer("vi", {
             cost: new Decimal("100"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             currencyLocation() { return player.vi },
             unlocked() {return hasUpgrade("vi", 41)}
@@ -2751,15 +3169,285 @@ addLayer("vi", {
             cost: new Decimal("200"),
             currencyDisplayName: "Dead Flies",
             currencyInternalName: "deadFlies",
-            style: {
-                "background-color":"red"
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
             },
             currencyLocation() { return player.vi },
             unlocked() {return hasUpgrade("vi", 42)}
         },
+        44: {
+            title: "Mortality",
+            description: "Dead Flies boost DNA",
+            cost: new Decimal("5000"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.vi.deadFlies.add(1).pow(1.2)
+                eff = softcap(eff,new Decimal(1e10),0.3)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasMilestone("s",9)}
+        },
+        45: {
+            title: "Casualty",
+            description: "20x Nutrients",
+            cost: new Decimal("12000"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 44)}
+        },
+        46: {
+            title: "Dissolution",
+            description: "x1e10 DNA",
+            cost: new Decimal("150000"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 45)}
+        },
+        47: {
+            title: "Succumb",
+            description: "x1e4 Infected Flies",
+            cost: new Decimal("160000"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 46)}
+        },
+        51: {
+            title: "Ruin",
+            description: "Dead Flies boost Enzymes",
+            cost: new Decimal("5e6"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.vi.deadFlies.add(1).pow(15)
+                eff = softcap(eff,new Decimal(1e15),1)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 47)}
+        },
+        52: {
+            title: "Destroy",
+            description: "Dead Flies boost mRNA",
+            cost: new Decimal("4e6"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.vi.deadFlies.add(1).pow(1.5)
+                eff = softcap(eff,new Decimal(1e15),0.5)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 51)}
+        },
+        53: {
+            title: "Annihilate",
+            description: "Dead Flies boost DNA",
+            cost: new Decimal("3e6"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.vi.deadFlies.add(1).pow(1.7)
+                eff = softcap(eff,new Decimal(1e15),0.5)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 52)}
+        },
+        54: {
+            title: "Pulverize",
+            description: "Symbionts Boost Dead FLies",
+            cost: new Decimal("2e7"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = Decimal.pow(1.11, player.s.points)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 53)}
+        },
+        55: {
+            title: "Shatter",
+            description: "x1e9 DNA",
+            cost: new Decimal("9e7"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 54)}
+        },
+        56: {
+            title: "Cadaver",
+            description: "Don't you feel remorseful about killing flies? x1e4 Infected Flies and x1e5 DNA",
+            cost: new Decimal("5e8"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 55)}
+        },
+        57: {
+            title: "Maul",
+            description: "x1e5 DNA and x1e5 mRNA",
+            cost: new Decimal("1.5e9"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 56)}
+        },
+        61: {
+            title: "Terminate",
+            description: "rRNA Boost Infected Flies",
+            cost: new Decimal("2.5e12"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.u.rrna.add(1).pow(2)
+                eff = softcap(eff,new Decimal(1e7),0.1)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 57)}
+        },
+        62: {
+            title: "Expire",
+            description: "Dead Flies Boost rRNA",
+            cost: new Decimal("1.5e13"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            effect() {
+                let eff = player.vi.deadFlies.add(1).pow(0.05)
+                eff = softcap(eff,new Decimal(1e100),0.1)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 61)}
+        },
+        63: {
+            title: "Pass away",
+            description: "x1e15 DNA",
+            cost: new Decimal("5e15"),
+            currencyDisplayName: "Dead Flies",
+            currencyInternalName: "deadFlies",
+            style: function(){
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {'background': 'red'}
+                } else {
+                    return
+                }
+            },
+            currencyLocation() { return player.vi },
+            unlocked() {return hasUpgrade("vi", 62)}
+        },
     },
     autoPrestige(){return hasMilestone('s',4)},
     resetsNothing(){return hasMilestone('s',4)},
+    canBuyMax(){return hasMilestone('s',4)},
 
     tabFormat: [
         "main-display",
@@ -2770,7 +3458,9 @@ addLayer("vi", {
                 let v = player.vi.virions;
                 let softcapText = "";
                 let replicasoftcap = "softcapped";
-                if (v.gte("1e1000")) {
+                if (v.gte("1e2000")) {
+                    softcapText = " <span style='color: #ff00c8; font-size: 12px;'>(Hardcap past this point, Virus is out of control)</span>"
+                }else if (v.gte("1e1000")) {
                     softcapText = " <span style='color: #ff006a; font-size: 12px;'>(Tier 4 Softcap past 1e1000, It becomes stronger the more virions you have)</span>"
                 } else if (v.gte("1.79e308") && !hasUpgrade("vi",41)) {
                     softcapText = " <span style='color: #ff2222; font-size: 12px;'>(Tier 3 Softcap past 1e308)</span>"
@@ -2846,6 +3536,9 @@ addLayer("s", {
         if(hasUpgrade('s',34)) rate = rate.mul(10);
         if(hasUpgrade('s',45)) rate = rate.mul(3);
         if(hasUpgrade('vi',36)) rate = rate.mul(upgradeEffect("vi", 36));
+        if(hasUpgrade('vi',45)) rate = rate.mul(20);
+        if(hasUpgrade('u',44)) rate = rate.mul(upgradeEffect("u", 44));
+        if(hasUpgrade('u',45)) rate = rate.mul(10);
 
         return rate
     },
@@ -2934,8 +3627,44 @@ addLayer("s", {
         9: {
             requirementDescription: "10 symbionts",
             done() { return player.s.points.gte(10) },
-            effectDescription: "ENDGAME",
+            effectDescription: "Unlock more Nutrients and Dead Flies upgrades also 2x Dead Flies",
             unlocked() { return hasMilestone("s",8) },
+        },
+        10: {
+            requirementDescription: "12 symbionts",
+            done() { return player.s.points.gte(12) },
+            effectDescription: "Start Fatality reset with 1e800 Virions",
+            unlocked() { return hasMilestone("s",9) },
+        },
+        11: {
+            requirementDescription: "14 symbionts",
+            done() { return player.s.points.gte(14) },
+            effectDescription: "Start Symbiosis reset with 1e800 Virions",
+            unlocked() { return hasMilestone("s",10) },
+        },
+        12: {
+            requirementDescription: "15 symbionts",
+            done() { return player.s.points.gte(15) },
+            effectDescription: "Unlock Translation reset in Mutation",
+            unlocked() { return hasMilestone("s",11) },
+        },
+        13: {
+            requirementDescription: "20 symbionts",
+            done() { return player.s.points.gte(20) },
+            effectDescription: "Unlock Genetic Engineering layer. Good luck!",
+            unlocked() { return hasMilestone("s",12) },
+        },
+        14: {
+            requirementDescription: "25 symbionts",
+            done() { return player.s.points.gte(25) },
+            effectDescription: "Unlock Tiers in Genetic Engineering",
+            unlocked() { return hasMilestone("s",13) },
+        },
+        15: {
+            requirementDescription: "35 symbionts",
+            done() { return player.s.points.gte(35) },
+            effectDescription: "ENDGAME! Past that point isn't balanced",
+            unlocked() { return hasMilestone("s",14) },
         },
     },
 
@@ -3200,9 +3929,843 @@ addLayer("s", {
             effectDisplay() { return `${format(this.effect())}x` },
             unlocked() {return hasUpgrade("s",45)}
         },
+        51: {
+            title: "Another symbiosis upgrade lol",
+            description: "x1000 Infected Flies",
+            cost: new Decimal("1e15"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            unlocked() {return hasMilestone("s",9)}
+        },
+        52: {
+            title: "Antivaccine",
+            description: "Flies Boost Infected flies",
+            cost: new Decimal("5e16"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            effect() {
+                return player.points.log(1e12)
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("s",51)}
+        },
+        53: {
+            title: "Get 11th Symbiont If you havent in previous update lol",
+            description: "1e7x DNA",
+            cost: new Decimal("7.5e16"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            unlocked() {return hasUpgrade("s",52)}
+        },
+        54: {
+            title: "Killing is tedious get that!",
+            description: "x3 Dead Flies",
+            cost: new Decimal("8e17"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            unlocked() {return hasUpgrade("s",53)}
+        },
+        55: {
+            title: "12th gonna be better",
+            description: "x1e7 DNA",
+            cost: new Decimal("5e18"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            unlocked() {return hasUpgrade("s",54)}
+        },
+        56: {
+            title: "See?",
+            description: "Virus Strains Boost Dead Flies",
+            cost: new Decimal("1e19"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            effect() {
+                return Decimal.pow(1.1,player.vi.points)
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("s",55)}
+        },
+        61: {
+            title: "Many Symbionts right?",
+            description: "Verity... Oops Varieties Boost Infected Flies",
+            cost: new Decimal("3e21"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            effect() {
+                return Decimal.pow("1.8",player.v.points)
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("s",56)}
+        },
+        62: {
+            title: "Another Symbiosis upgrade, Do you think this layer is too big?",
+            description: "Nutrients Boost rRNA",
+            cost: new Decimal("1e26"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            effect() {
+                return player.s.nutrients.add(1).pow(0.02)
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasMilestone("s",12)}
+        },
+        63: {
+            title: "Good luck to get it",
+            description: "Nutrients boost both rRNA and Dead Flies",
+            cost: new Decimal("1e30"),
+            currencyDisplayName: "Shared Nutrients",
+            currencyInternalName: "nutrients",
+            currencyLocation() { return player.s },
+            effect() {
+                return player.s.nutrients.add(1).pow(0.025)
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("s",62)}
+        },
     },
     hotkeys: [
         {key: "s", description: "S: make a symbiosis with something", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown(){return hasUpgrade('e', 112) || player.s.points.gte(1)},
+})
+
+addLayer("ge", {
+    name: "genetic engineering", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "GE", // This appears on the layer's node. Default is the id with the first letter capitalized
+    position: 1, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() {
+        return {
+            unlocked: false,
+            points: new Decimal(0),
+            alpha: new Decimal(0), 
+            rank: new Decimal(0),
+            tier: new Decimal(0),
+        }
+    },
+    color: "#969696",
+    requires: new Decimal("1e8"), // Can be a function that takes requirement increases into account
+    resource: "genes", // Name of prestige currency
+    baseResource: "rRNA", // Name of resource prestige is based on
+    baseAmount() {return player.u.rrna}, // Get the current amount of baseResource
+    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.3, // Prestige currency exponent
+    branches: ["e","vi"],
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        let mult = new Decimal(1);
+        mult = mult.times(upgradeEffect('ge', 16));
+        if(hasUpgrade('ge',32)) mult = mult.times(upgradeEffect('ge',32));
+        return mult
+    },
+
+    alphaGain() {
+        let level = player.ge.points;
+        if (level.lte(0)) return new Decimal(0);
+        
+        let rate = player.ge.points.add(1).pow(0.2);
+        rate = rate.times(buyableEffect('ge', 11));
+        rate = rate.times(buyableEffect('ge', 12));
+        rate = rate.times(Decimal.pow(1.6, player.ge.rank));
+        rate = rate.times(Decimal.pow(10, player.ge.tier));
+        if(hasUpgrade('ge',16)) rate = rate.times(4);
+        if(hasUpgrade('ge',17)) rate = rate.times(3);
+        if(hasUpgrade('ge',21)) rate = rate.times(upgradeEffect('ge',21));
+        if(hasUpgrade('ge',23)) rate = rate.times(upgradeEffect('ge',23));
+        if(hasUpgrade('ge',25)) rate = rate.times(upgradeEffect('ge',25));
+        if(hasUpgrade('ge',26)) rate = rate.times(upgradeEffect('ge',26));
+        if(hasUpgrade('ge',31)) rate = rate.times(upgradeEffect('ge',31));
+        if(hasUpgrade('ge',33)) rate = rate.times(upgradeEffect('ge',33));
+        if(hasUpgrade('ge',34)) rate = rate.times(upgradeEffect('ge',34));
+        if(hasUpgrade('ge',37)) rate = rate.times(upgradeEffect('ge',37));
+        if(hasUpgrade('ge',41)) rate = rate.times(upgradeEffect('ge',41));
+        if(hasUpgrade('ge',42)) rate = rate.times(upgradeEffect('ge',42));
+        if(hasUpgrade('ge',43)) rate = rate.times("1e10");
+        if(hasUpgrade('ge',45)) rate = rate.times(upgradeEffect('ge',45));
+        if(hasUpgrade('ge',47)) rate = rate.times("1e21");
+
+        return rate
+    },
+    
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    // effect() {
+	// 	return player.p.points.add(1).pow(0.9)
+	// },
+	// effectDescription() {
+	// 	return "which are boosting flies eaten by "+format(tmp.p.effect) + "x"
+	// },
+    // passiveGeneration(){return hasMilestone("f",1)},
+    row: 4, // Row the layer is in on the tree (0 is the first row)
+
+    update(diff) {
+        if (player.ge.unlocked) {
+            player.ge.alpha = player.ge.alpha.add(this.alphaGain().mul(diff))
+        }
+        if (hasMilestone('ge', 1)) {
+            if (layers.ge.buyables[11].canAfford()) {
+                layers.ge.buyables[11].buyMax()
+            }
+            if (layers.ge.buyables[12].canAfford()) {
+                layers.ge.buyables[12].buyMax()
+            }
+        }
+    },
+
+    onPrestige(gain) {
+        player.u.rrna = new Decimal(0)
+    },
+
+    tabFormat: [
+        "main-display",
+        "prestige-button",
+        "blank",
+        ["display-text", function() {
+            return `You have <h2 style='color: #b8b8b8;'>${format(player.ge.alpha)} α</h2> 
+                    <br><small>(+${format(layers.ge.alphaGain())}/sec based on Genes)</small>`
+        }],
+        "blank",
+        "milestones",
+        "blank",
+        ["display-text", function() {
+            return `You have <h2 style='color: #a5a5a5;'>${format(player.ge.rank)} Ranks</h2> `
+        }],
+        ["display-text", function() {
+            return `You have <h2 style='color: #c9c9c9;'>${format(player.ge.tier)} Tiers</h2> `
+        }],
+        "clickables",
+        "blank",
+        "buyables",
+        "blank",
+        "upgrades",
+    ],
+    milestones: {
+        1: {
+            requirementDescription: "Tier 1",
+            done() { return player.ge.tier.gte(1) },
+            effectDescription: "Autobuy Alpha generator",
+            unlocked() { return hasMilestone("s",14) },
+        },
+        2: {
+            requirementDescription: "Tier 10",
+            done() { return player.ge.tier.gte(10) },
+            effectDescription: "Generate 100% of rRNA per second",
+            unlocked() { return hasMilestone("ge",1) },
+        },
+    },
+
+    effect() {
+        let eff = player.ge.points.add(1).pow(0.6);
+         
+        // eff = softcap(eff,new Decimal("1e278"),0.4);
+        return eff
+		
+	},
+	effectDescription() {
+        return "which are boosting rRNA gain by "+format(tmp.ge.effect) + "x"
+	},
+
+    buyables: {
+        11: {
+            title: "Alpha Generator",
+            cost(x = getBuyableAmount(this.layer, this.id)) {
+                x = new Decimal(x);
+                let base = new Decimal(15).mul(Decimal.pow(2.25, x));
+                if (x.lte(100)) return base;
+
+                let harsh = Decimal.pow(1.15, x.sub(83));
+                return base.mul(harsh);
+            },
+            purchaseLimit: 1000,
+            effect(x = getBuyableAmount(this.layer, this.id)) {
+                return Decimal.pow(1.5, x)
+            },
+            display() {
+                return `Cost: ${format(this.cost())} \nBought: ${getBuyableAmount(this.layer, this.id)}/1000\nEffect: ${format(this.effect())}x`
+            },
+            canAfford() {
+                return player.ge.alpha.gte(this.cost()) && getBuyableAmount(this.layer, this.id).lt(this.purchaseLimit)
+            },
+            buy() {
+                player.ge.alpha = player.ge.alpha.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            buyMax() {
+                let currency = player.ge.alpha;
+                let current = getBuyableAmount(this.layer, this.id);
+                let limit = new Decimal(this.purchaseLimit);
+                if (current.gte(limit) || !this.canAfford()) return;
+
+                let baseCost = new Decimal(15);
+                let growth = new Decimal(2.25);
+                let harshGrowth = new Decimal(1.15);
+
+                let costAt100 = this.cost(new Decimal(100));
+                let maxAffordable;
+
+                if (currency.lt(costAt100)) {
+                    maxAffordable = currency.div(baseCost).log(growth).floor();
+                } else {
+                    let combinedGrowth = growth.mul(harshGrowth);
+                    maxAffordable = currency
+                        .div(costAt100)
+                        .log(combinedGrowth)
+                        .add(100)
+                        .floor();
+                }
+
+                let targetLevel = Decimal.min(maxAffordable.add(1), limit);
+                if (targetLevel.gt(current)) {
+                    setBuyableAmount(this.layer, this.id, targetLevel);
+                }
+            }
+        },
+        12: {
+            title: "Alpha Generator 2",
+            cost(x = getBuyableAmount(this.layer, this.id)) {
+                x = new Decimal(x);
+                let base = new Decimal("1e400").mul(Decimal.pow(8, x));
+                if (x.lte(1)) return base;
+
+                let harsh = Decimal.pow(1.18, x);
+                return base.mul(harsh);
+            },
+            purchaseLimit: 1000,
+            effect(x = getBuyableAmount(this.layer, this.id)) {
+                return Decimal.pow(2.5, x)
+            },
+            display() {
+                return `Cost: ${format(this.cost())} \nBought: ${getBuyableAmount(this.layer, this.id)}/1000\nEffect: ${format(this.effect())}x`
+            },
+            canAfford() {
+                return player.ge.alpha.gte(this.cost()) && getBuyableAmount(this.layer, this.id).lt(this.purchaseLimit)
+            },
+            buy() {
+                player.ge.alpha = player.ge.alpha.sub(this.cost())
+                setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+            },
+            buyMax() {
+                let currency = player.ge.alpha;
+                let current = getBuyableAmount(this.layer, this.id);
+                let limit = new Decimal(this.purchaseLimit);
+                if (current.gte(limit) || !this.canAfford()) return;
+
+                let baseCost = new Decimal("1e400");
+                let growth = new Decimal(8);
+                let harshGrowth = new Decimal(1.18);
+
+                let costAt100 = this.cost(new Decimal(1));
+                let maxAffordable;
+
+                if (currency.lt(costAt100)) {
+                    maxAffordable = currency.div(baseCost).log(growth).floor();
+                } else {
+                    let combinedGrowth = growth.mul(harshGrowth);
+                    maxAffordable = currency
+                        .div(costAt100)
+                        .log(combinedGrowth)
+                        .add(1)
+                        .floor();
+                }
+
+                let targetLevel = Decimal.min(maxAffordable.add(1), limit);
+                if (targetLevel.gt(current)) {
+                    setBuyableAmount(this.layer, this.id, targetLevel);
+                }
+            },
+            unlocked() { return player.ge.alpha.gte("1e409"); }
+        }
+    },
+
+    getSubReq(type, level) {
+        level = new Decimal(level || 0);
+        if (type === 'rank') {
+            let base = new Decimal(10000);
+            let normalScale = new Decimal(4.8).pow(level);
+            let harsh = new Decimal(1.013).pow(level.pow(1.5));
+            return base.times(normalScale).times(harsh);
+        }
+        if (type === 'tier') {
+            let base = new Decimal(100);
+            let normalScale = new Decimal(1.2).pow(level);
+            let harsh = new Decimal(1.03).pow(level.pow(1.2));
+            return base.times(normalScale).times(harsh);
+        }
+        return new Decimal(Infinity);
+    },
+
+    getMaxSubLevels(type) {
+        let currency = new Decimal((type === 'rank') ? player.ge.alpha : player.ge.rank);
+        let currentLevel = new Decimal(player.ge[type] || 0);
+
+        if (currency.lt(layers.ge.getSubReq(type, currentLevel))) {
+            return new Decimal(0);
+        }
+
+        let low = new Decimal(0);
+        let high = new Decimal(1);
+        while (currency.gte(layers.ge.getSubReq(type, currentLevel.add(high)))) {
+            high = high.times(2);
+        }
+
+        for (let i = 0; i < 60; i++) {
+            let mid = low.add(high).div(2).floor();
+            if (mid.eq(low) || mid.eq(high)) break;
+
+            let testLevel = currentLevel.add(mid);
+            if (layers.ge.getSubReq(type, testLevel).lte(currency)) {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+
+        return low.add(1);
+    },
+
+    clickables: {
+        11: {
+            title: "Genetic Ranks",
+            display() {
+                let currentRank = new Decimal(player.ge.rank || 0);
+                let gain = layers.ge.getMaxSubLevels('rank');
+                let canAfford = gain.gt(0);
+                let shownGain = canAfford ? gain : new Decimal(1);
+                let reqLevel = canAfford ? currentRank.add(gain) : currentRank;
+                let req = layers.ge.getSubReq('rank', reqLevel);
+
+                return `Reset Alpha for <b>+${formatWhole(shownGain)}</b> Rank<br>
+                        Requires: <b>${format(req)}</b> Alpha`;
+            },
+            canClick() {
+                return new Decimal(player.ge.alpha || 0).gte(
+                    layers.ge.getSubReq('rank', player.ge.rank || 0)
+                );
+            },
+            onClick() {
+                let gain = layers.ge.getMaxSubLevels('rank');
+                if (gain.lte(0)) return;
+
+                player.ge.rank = new Decimal(player.ge.rank || 0).add(gain);
+                player.ge.alpha = new Decimal(0);
+                setBuyableAmount("ge", 11, new Decimal(0));
+                setBuyableAmount("ge", 12, new Decimal(0));
+            },
+            style: { "height": "90px", "width": "240px", "border-radius": "8px", "background-color": "#adadad" },
+            unlocked() { return hasUpgrade("ge", 15); },
+        },
+        12: {
+            title: "Genetic Tiers",
+            display() {
+                let currentTier = new Decimal(player.ge.tier || 0);
+                let gain = layers.ge.getMaxSubLevels('tier');
+                let canAfford = gain.gt(0);
+                let shownGain = canAfford ? gain : new Decimal(1);
+                let reqLevel = canAfford ? currentTier.add(gain) : currentTier;
+                let req = layers.ge.getSubReq('tier', reqLevel);
+
+                return `Reset Alpha and Ranks for <b>+${formatWhole(shownGain)}</b> Tier<br>
+                        Requires: <b>${format(req)}</b> Ranks`;
+            },
+            canClick() {
+                return new Decimal(player.ge.rank || 0).gte(
+                    layers.ge.getSubReq('tier', player.ge.tier || 0)
+                );
+            },
+            onClick() {
+                let gain = layers.ge.getMaxSubLevels('tier');
+                if (gain.lte(0)) return;
+
+                player.ge.tier = new Decimal(player.ge.tier || 0).add(gain);
+                player.ge.rank = new Decimal(0);
+                player.ge.alpha = new Decimal(0);
+                setBuyableAmount("ge", 11, new Decimal(0));
+                setBuyableAmount("ge", 12, new Decimal(0));
+            },
+            style: { "height": "90px", "width": "240px", "border-radius": "8px", "background-color": "#d4d4d4" },
+            unlocked() { return hasMilestone("s", 14); },
+        },
+    },
+
+    upgrades:{
+        11: {
+            title: "Another Layer?",
+            description: "For start you need x5 rRNA",
+            cost: new Decimal("200"),
+            currencyDisplayName: "α",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("u",47)}
+        },
+        12: {
+            title: "Engineering Virus Fatality",
+            description: "x4 Dead Flies",
+            cost: new Decimal("2"),
+            currencyDisplayName: "genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",11)}
+        },
+        13: {
+            title: "Useful alpha",
+            description: "Alpha boosts rRNA",
+            cost: new Decimal("2000"),
+            currencyDisplayName: "α",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.alpha.add(1).log(20)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",12)}
+        },
+        14: {
+            title: "Reinventing Bicycle",
+            description: "Genes Boost Dead Flies",
+            cost: new Decimal("15"),
+            currencyDisplayName: "genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.points.add(1).log(2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",13)}
+        },
+        15: {
+            title: "New Feature Already?",
+            description: "Unlock Genetic Ranks. Every Rank will multiply your alpha by 1.6x",
+            cost: new Decimal("15000"),
+            currencyDisplayName: "α",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",14)}
+        },
+        16: {
+            title: "Ranked Genes",
+            description: "Ranks boost Genes, x4 Alpha",
+            cost: new Decimal("2"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.rank.add(1).pow(1.1)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",15)}
+        },
+        17: {
+            title: "Ranked rRNA",
+            description: "Ranks boost rRNA, x3 Alpha",
+            cost: new Decimal("4"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.rank.add(1).pow(1.6)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",16)}
+        },
+        21: {
+            title: "Ranked Alpha",
+            description: "Alpha boosts itself",
+            cost: new Decimal("10"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.alpha.add(1).pow(0.12)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",17)}
+        },
+        22: {
+            title: "Why Greek letters kill flies?",
+            description: "Alpha boost Dead Flies",
+            cost: new Decimal("8e24"),
+            currencyDisplayName: "Alpha",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.alpha.add(1).pow(0.1);
+                eff = softcap(eff,new Decimal(1e20),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",21)}
+        },
+        23: {
+            title: "Nutrients Boost Alpha",
+            description: "Nutrients Boost Alpha",
+            cost: new Decimal("28"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.s.nutrients.add(1).log(5)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",22)}
+        },
+        24: {
+            title: "Where are my symbionts?",
+            description: "x1e30 DNA",
+            cost: new Decimal("5e5"),
+            currencyDisplayName: "genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",23)}
+        },
+        25: {
+            title: "Yay symbionts",
+            description: "Symbionts boost Alpha",
+            cost: new Decimal("1.5e6"),
+            currencyDisplayName: "genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = Decimal.pow(1.6,player.s.points);
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",24)}
+        },
+        26: {
+            title: "ALPHA male",
+            description: "Woof! rRNA boosts Alpha",
+            cost: new Decimal("83"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.u.rrna.add(1).pow(0.19)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",25)}
+        },
+        27: {
+            title: "IMR lol",
+            description: "x1e25 DNA",
+            cost: new Decimal("110"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",26)}
+        },
+        31: {
+            title: "Tiered Alpha",
+            description: "Tiers boost alpha",
+            cost: new Decimal("120"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.tier.add(1).pow(14)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",27)}
+        },
+        32: {
+            title: "Tiered Genes",
+            description: "Tiers boost Genes",
+            cost: new Decimal("4"),
+            currencyDisplayName: "Tiers",
+            currencyInternalName: "tier",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.tier.add(1).pow(4)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",31)}
+        },
+        33: {
+            title: "Flies are stronk",
+            description: "Flies boost Alpha",
+            cost: new Decimal("2e12"),
+            currencyDisplayName: "Genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.points.add(1).log(2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",32)}
+        },
+        34: {
+            title: "Actual genetic engineering?",
+            description: "DNA boosts Alpha",
+            cost: new Decimal("2e13"),
+            currencyDisplayName: "Genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.e.points.add(1).log(1.3).times(50)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",33)}
+        },
+        35: {
+            title: "I have a burnout",
+            description: "tiers tiers tiers.... booost Rrna Claire is lore",
+            cost: new Decimal("6"),
+            currencyDisplayName: "Tiers",
+            currencyInternalName: "tier",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.tier.add(1).times(Decimal.pow(7, player.ge.tier));
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",34)}
+        },
+        36: {
+            title: "0.6 took too long",
+            description: "Alpha boost rRNA",
+            cost: new Decimal("1e16"),
+            currencyDisplayName: "Genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.alpha.pow(0.025)
+                eff = softcap(eff,new Decimal(1e10),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",35)}
+        },
+        37: {
+            title: "GTA6 before 0.6",
+            description: "Dead Flies Boost Alpha",
+            cost: new Decimal("3e19"),
+            currencyDisplayName: "Genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.vi.deadFlies.pow(0.14)           
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",36)}
+        },
+        41: {
+            title: "CRISPR",
+            description: "Genes Boost Alpha",
+            cost: new Decimal("1e21"),
+            currencyDisplayName: "Genes",
+            currencyInternalName: "points",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.points.pow(0.4);
+                eff = softcap(eff,new Decimal(1e10),0.2);
+                if(hasUpgrade("ge",46)) eff = eff.pow(2);
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",37)}
+        },
+        42: {
+            title: "mRNA forgotten",
+            description: "mRNA boosts Alpha",
+            cost: new Decimal("450"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.u.mrna.add(1).pow(0.012);
+                eff = softcap(eff,new Decimal(1e10),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",41)}
+        },
+        43: {
+            title: "Engineering genes",
+            description: "x1e10 Alpha",
+            cost: new Decimal("1e440"),
+            currencyDisplayName: "Alpha",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",42)}
+        },
+        44: {
+            title: "Engineering symbionts",
+            description: "Alpha boosts DNA",
+            cost: new Decimal("1e480"),
+            currencyDisplayName: "Alpha",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.ge.alpha.add(1).pow(0.1);
+                eff = softcap(eff,new Decimal(1e60),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",43)}
+        },
+        45: {
+            title: "Alpha virions",
+            description: "Virions boost Alpha",
+            cost: new Decimal("590"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            effect() {
+                let eff = player.vi.virions.add(1).pow(0.015);
+                eff = softcap(eff,new Decimal(1e20),0.2)
+                return eff
+            },
+            effectDisplay() { return `${format(this.effect())}x` },
+            unlocked() {return hasUpgrade("ge",44)}
+        },
+        46: {
+            title: "Unique",
+            description: "Square effect of CRISPR",
+            cost: new Decimal("670"),
+            currencyDisplayName: "Ranks",
+            currencyInternalName: "rank",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",45)}
+        },
+        47: {
+            title: "Engineering Tiers",
+            description: "x1e21 Alpha",
+            cost: new Decimal("1e600"),
+            currencyDisplayName: "Alpha",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",46)}
+        },
+        51: {
+            title: "End of 0.6 Genetic Engineering",
+            description: "x1e30 DNA",
+            cost: new Decimal("1e700"),
+            currencyDisplayName: "Alpha",
+            currencyInternalName: "alpha",
+            currencyLocation() { return player.ge },
+            unlocked() {return hasUpgrade("ge",47)}
+        },
+    },
+    hotkeys: [
+        {key: "g", description: "G: Engineer Something", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown(){return hasMilestone('s', 13) || player.ge.points.gte(1)},
 })
