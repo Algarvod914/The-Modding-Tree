@@ -233,7 +233,7 @@ addLayer("f", {
         },
         3: {
             requirementDescription:"4 Fly Farm",
-            effectDescription: "Unlock Poop. A good source of food for flies",
+            effectDescription: "Unlock PEGI. A good source of food for flies",
             done() {return player.f.points.gte(4)},
             unlocked() { return hasMilestone("f",2) },
         },
@@ -276,8 +276,8 @@ addLayer("f", {
             unlocked() { return hasMilestone("f",4) },
         },
         12:{
-            title: "More nutrious Poop",
-            description: "Farms boost Poop",
+            title: "PEGI 18",
+            description: "Farms boost PEGI 18 Boosts",
             effect() {
                 return player.f.points.add(1).pow(0.5)
             },
@@ -327,7 +327,7 @@ addLayer("f", {
         },
         22:{
             title: "Fly selection",
-            description: "Flies boost poop",
+            description: "Flies boost PEGI 18 Boosts",
             effect() {
                 return player.points.add(1).pow(0.02)
             },
@@ -357,7 +357,7 @@ addLayer("f", {
         },
         25:{
             title: "Fat flies",
-            description: "Habitats Boost Poop",
+            description: "Habitats Boost PEGI 18 Boosts",
             effect() {
                 return player.h.points.add(1).pow(30)
             },
@@ -382,16 +382,16 @@ addLayer("f", {
 })
 
 addLayer("p", {
-    name: "poop", // This is optional, only used in a few places, If absent it just uses the layer id.
+    name: "PEGI", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "P", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 1, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: true,
 		points: new Decimal(0),
     }},
-    color: "#613901",
+    color: "#FF0000",
     requires: new Decimal("1e4"), // Can be a function that takes requirement increases into account
-    resource: "poop", // Name of prestige currency
+    resource: "PEGI Points", // Name of prestige currency
     baseResource: "wings", // Name of resource prestige is based on
     baseAmount() {return player.w.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
@@ -454,9 +454,9 @@ addLayer("p", {
             return "which are boosting flies eaten by "+format(tmp.p.effect) + "x"
         } else {
             if(inChallenge('h', 21)) {
-                return "Poop is useless in desert"
+                return "PEGI 18 is useless in desert"
             } else if(inChallenge('h', 41)) {
-                return "Poop is frozen in pole"
+                return "PEGI 18 is frozen in pole"
             }
             
         }
@@ -467,8 +467,8 @@ addLayer("p", {
 
     milestones: {
         1: {
-            requirementDescription:"200 Poop",
-            effectDescription: "Keep Fly upgrades on Farm and Poop Reset",
+            requirementDescription:"200 PEGI Resets",
+            effectDescription: "PEGI 18 Boost: Keep Fly upgrades on Farm and PEGI Reset",
             done() {return player.p.points.gte(200)},
         },
     },
@@ -513,8 +513,8 @@ addLayer("p", {
 
     upgrades: {
         11: {
-            title: "File Poop Number III",
-            description: "Claire: Ewww your house smells like poop what in the hell are you doing with these flies, you shown her your new pet, You: Look this is my plant and It's very hungry x1e123 Poop",
+            title: "File PEGI 18 Number III",
+            description: "Claire: Ewww your house smells like PEGI 18 what in the hell are you doing with these flies, you shown her your new pet, You: Look this is my plant and It's very hungry x1e123 PEGI 18 Points",
             cost: new Decimal("1e28900"),
             style: {
                 "width": "300px",
@@ -557,7 +557,7 @@ addLayer("m", {
     color: "#0eac00",
     requires: new Decimal("1e5"), // Can be a function that takes requirement increases into account
     resource: "enzymes", // Name of prestige currency
-    baseResource: "poop", // Name of resource prestige is based on
+    baseResource: "PEGI", // Name of resource prestige is based on
     baseAmount() {return player.p.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 0.3, // Prestige currency exponent
@@ -655,7 +655,7 @@ addLayer("m", {
         },
         4: {
             requirementDescription:"25 Total Enzyme",
-            effectDescription: "Autobuy Poop buyable, Don't buy it when it's automated",
+            effectDescription: "Autobuy PEGI 18 Boosts buyable, Don't buy it when it's automated",
             done() {return player.m.total.gte(25)},
             unlocked() { return hasMilestone("m",3) },
         },
@@ -676,7 +676,7 @@ addLayer("m", {
     upgrades:{
         11: {
             title: "Protease",
-            description: "10x Flies, 5x wings, 2x Poop",
+            description: "10x Flies, 5x wings, 2x PEGI 18 Boost",
             cost: new Decimal(1),
         },
         12: {
@@ -693,7 +693,7 @@ addLayer("m", {
         },
         13: {
             title: "Chitinase",
-            description: "Total enzymes boost poop",
+            description: "Total enzymes boost PEGI 18 Boost",
             effect() {
                 return player.m.total.add(1).pow(0.4)
             },
@@ -719,7 +719,7 @@ addLayer("m", {
         },
         22: {
             title: "Lactase",
-            description: "5x Poop",
+            description: "5x PEGI 18 Boost",
             cost: new Decimal(50),
             unlocked() { return hasUpgrade("m", 21) },
         },
@@ -735,7 +735,7 @@ addLayer("m", {
         },
         24: {
             title: "Sucrase",
-            description: "Poop boosts wings",
+            description: "PEGI 18 Points boosts wings",
             cost: new Decimal(1000),
             effect() {
                 return player.p.points.add(1).pow(0.1)
@@ -831,7 +831,7 @@ addLayer("m", {
         },
         52: {
             title: "Glycogen",
-            description: "Farms boost poop further",
+            description: "Farms boost PEGI 18 further",
             cost: new Decimal("1e93"),
             effect() {
                 return player.f.points.add(1).pow(5)
@@ -841,7 +841,7 @@ addLayer("m", {
         },
         53: {
             title: "Titin",
-            description: "Habitats boost poop",
+            description: "Habitats boost PEGI 18 Boosts",
             cost: new Decimal("1e119"),
             effect() {
                 return player.f.points.add(1).pow(7)
@@ -861,7 +861,7 @@ addLayer("m", {
         },
         61: {
             title: "Catalase",
-            description: "Poop reduces farms requirements",
+            description: "PEGI 18 reduces farms requirements",
             cost: new Decimal("1e158"),
             effect() {
                 return player.p.points.add(1).pow(0.1)
@@ -871,7 +871,7 @@ addLayer("m", {
         },
         62: {
             title: "Antiprotease",
-            description: "Farms boost Poop",
+            description: "Farms boost PEGI 18 Boosts",
             cost: new Decimal("5e158"),
             effect() {
                 return player.f.points.add(1).pow(20)
@@ -901,7 +901,7 @@ addLayer("m", {
         },
         71: {
             title: "Antiachitinase",
-            description: "Enzymes boost poop at a reduced rate",
+            description: "Enzymes boost PEGI 18 Boosts at a reduced rate",
             cost: new Decimal("2e251"),
             effect() {
                 return player.m.points.add(1).pow(0.15)
@@ -1078,11 +1078,11 @@ addLayer("h", {
         },
         21: {
             name: "Desert",
-            challengeDescription: "Extreme heat depletes resources. Poop is useless",
+            challengeDescription: "Extreme heat depletes resources. PEGI 18 is useless",
             unlocked() { return player.h.points.gte(3) },
             goalDescription: "Reach 1e84 Wings",
             canComplete() { return player.w.points.gte("1e84") },
-            rewardDescription: "Generate 100% of poop on reset and ^1.02 poop",
+            rewardDescription: "Generate 100% of PEGI 18 Boosts on reset and ^1.02 PEGI 18 Boosts",
         },
         22: {
             name: "Rainforest",
@@ -1095,7 +1095,7 @@ addLayer("h", {
         },
         31: {
             name: "Tundra",
-            challengeDescription: "Freezing temperatures slow biological activity. ^0.5 Flies,Poop,Wings Enzyme upgrades 12,13,14,24 Do not work",
+            challengeDescription: "Freezing temperatures slow biological activity. ^0.5 Flies,PEGI 18 Boosts,Wings Enzyme upgrades 12,13,14,24 Do not work",
             unlocked() { return player.h.points.gte(5) },
             goalDescription: "Reach 1e22 Wings",
             canComplete() { return player.w.points.gte(1e22) },
@@ -1103,7 +1103,7 @@ addLayer("h", {
         },
         32: {
             name: "Death Valley",
-            challengeDescription: "Scorching, barren, and unforgiving. Flies ^0.1 and poop buyable is disabled.",
+            challengeDescription: "Scorching, barren, and unforgiving. Flies ^0.1 and PEGI 18 Boosts buyable is disabled.",
             unlocked() { return player.h.points.gte(6) },
             goalDescription: "Reach 1e17 Flies",
             canComplete() { return player.points.gte(1e17) },
@@ -1111,7 +1111,7 @@ addLayer("h", {
         },
         41: {
             name: "Pole",
-            challengeDescription: "Sub-zero blizzard freeze poop and wings making them useless. Poop and Wings are useless also flies are ^0.2",
+            challengeDescription: "Sub-zero blizzard freeze PEGI 18 and wings making them useless. PEGI 18 and Wings are useless also flies are ^0.2",
             unlocked() { return player.h.points.gte(7) },
             goalDescription: "Reach 1e80 Wings",
             canComplete() { return player.w.points.gte(1e80) },
@@ -1119,7 +1119,7 @@ addLayer("h", {
         },
         42: {
             name: "Volcano",
-            challengeDescription: "Extreme pressure and magma. ^0.05 Flies,  ^0.1 Wings,Poop",
+            challengeDescription: "Extreme pressure and magma. ^0.05 Flies,  ^0.1 Wings,PEGI 18",
             unlocked() { return player.h.points.gte(17) },
             goalDescription: "Reach 5e33 Wings",
             canComplete() { return player.w.points.gte("5e33") },
@@ -1175,7 +1175,7 @@ addLayer("v", {
         return Decimal.pow(6, player.v.points)
     },
     effectDescription() {
-        return `which are boosting flies,wings,poop,enzymes and divide requirements for farms by ${format(this.effect())}x.`
+        return `which are boosting flies,wings,PEGI 18 Boosts,enzymes and divide requirements for farms by ${format(this.effect())}x.`
     },
     // canBuyMax() {
     //     return hasMilestone('m', 3)
@@ -1204,7 +1204,7 @@ addLayer("v", {
             done() { return player.v.points.gte(3) },
             effect() {return player.p.points.add(1).pow(0.04)},
             effectDescription() {
-                return `Poop boosts itself at a reduced rate ${format(this.effect())}x`
+                return `PEGI 18 boosts itself at a reduced rate ${format(this.effect())}x`
             },
             unlocked() { return player.v.points.gte(2) },
         },
@@ -1342,7 +1342,7 @@ addLayer("e", {
     upgrades:{
         11: {
             title: "The start of Evolution",
-            description: "Keep Upgrades and Milestones and generators of Wings,Poop,Farms, 100x Flies,Wings,Poop,Enzymes, ^1.02 Flies",
+            description: "Keep Upgrades and Milestones and generators of Wings,PEGI 18 Boosts,Farms, 100x Flies,Wings,PEGI 18 Boosts,Enzymes, ^1.02 Flies",
             cost: new Decimal(1),
             unlocked() {return true},
             style: {
@@ -1545,7 +1545,7 @@ addLayer("e", {
         },
         71: {
             title: "Zigote",
-            description: "DNA boosts Poop",
+            description: "DNA boosts PEGI 18",
             cost: new Decimal(750),
             unlocked() {return hasUpgrade("e", 61) && hasUpgrade("e", 62) && hasUpgrade("e", 63) && hasUpgrade("e", 64)},
             effect() {
@@ -1679,7 +1679,7 @@ addLayer("e", {
         },
         91: {
             title: "Immunity Development 2",
-            description: "Wings boost Poop at a reduced rate",
+            description: "Wings boost PEGI 18 at a reduced rate",
             cost: new Decimal(1e13),
             unlocked() {return hasUpgrade("e", 84)},
             effect() {
@@ -1695,7 +1695,7 @@ addLayer("e", {
         },
         92: {
             title: "Immunity Development 3",
-            description: "Enzymes Boost Poop at a reduced rate",
+            description: "Enzymes Boost PEGI 18 at a reduced rate",
             cost: new Decimal(2e14),
             unlocked() {return hasUpgrade("e", 91)},
             effect() {
@@ -1711,7 +1711,7 @@ addLayer("e", {
         },
         93: {
             title: "Immunity Development 4",
-            description: "DNA boosts Poop",
+            description: "DNA boosts PEGI 18",
             cost: new Decimal(3e17),
             unlocked() {return hasUpgrade("e", 92)},
             effect() {
@@ -1727,7 +1727,7 @@ addLayer("e", {
         },
         94: {
             title: "Immunity Development 5",
-            description: "mRNA boosts Poop",
+            description: "mRNA boosts PEGI 18",
             cost: new Decimal(1e21),
             unlocked() {return hasUpgrade("e", 93)},
             effect() {
@@ -1831,7 +1831,7 @@ addLayer("e", {
         },
         111: {
             title: "Mutated Virus",
-            description: "Virions Boost Poop",
+            description: "Virions Boost PEGI 18",
             cost: new Decimal(1e60),
             unlocked() {return hasUpgrade("e", 105)},
             branches: ["101"],
@@ -2080,7 +2080,7 @@ addLayer("u", {
         },
         13: {
             title: "+1 Eye",
-            description: "mRNA boosts poop gain, 4x mRNA ",
+            description: "mRNA boosts PEGI 18 Boosts gain, 4x mRNA ",
             cost: new Decimal("1.5e3"),
             currencyDisplayName: "mRNA",
             currencyInternalName: "mrna",
@@ -2197,7 +2197,7 @@ addLayer("u", {
         },
         25: {
             title: "Guanine",
-            description: "Poop Boost mRNA gain",
+            description: "PEGI 18 Boost mRNA gain",
             cost: new Decimal("1e13"),
             currencyDisplayName: "mRNA",
             currencyInternalName: "mrna",
@@ -2857,8 +2857,8 @@ addLayer("vi", {
             unlocked() {return hasUpgrade("vi", 11)}
         },
         13: {
-            title: "Contaminating Poop",
-            description: "Virions boost Poop",
+            title: "Contaminating PEGI 18",
+            description: "Virions boost PEGI 18",
             cost: new Decimal("1e100"),
             currencyDisplayName: "Virions",
             currencyInternalName: "virions",
@@ -2935,7 +2935,7 @@ addLayer("vi", {
         },
         22: {
             title: "Transmission by animals",
-            description: "DNA boosts Poop",
+            description: "DNA boosts PEGI 18",
             cost: new Decimal("1e11"),
             currencyDisplayName: "Infected Flies",
             currencyInternalName: "infectedFlies",
@@ -3580,7 +3580,7 @@ addLayer("s", {
         1: {
             requirementDescription: "First symbiont",
             done() { return player.s.points.gte(1) },
-            effectDescription: "A symbiont keeps your flies,farms,poop,enzymes automation,, Virus Strain doesn't reset Virus content. Good for start",
+            effectDescription: "A symbiont keeps your flies,farms,PEGI 18 Boosts,enzymes automation,, Virus Strain doesn't reset Virus content. Good for start",
         },
         2: {
             requirementDescription: "2 symbionts",
@@ -3671,7 +3671,7 @@ addLayer("s", {
     upgrades:{
         11: {
             title: "The beggining of Symbiosis should be strong",
-            description: "^1.02 Flies, ^1.02 Poop, ^1.01 Enzymes, x10 DNA, 25x mRNA, x2 Replication, x15 Infected Flies",
+            description: "^1.02 Flies, ^1.02 PEGI 18 Boosts, ^1.01 Enzymes, x10 DNA, 25x mRNA, x2 Replication, x15 Infected Flies",
             cost: new Decimal(10),
             currencyDisplayName: "Shared Nutrients",
             currencyInternalName: "nutrients",
@@ -3701,7 +3701,7 @@ addLayer("s", {
         },
         14: {
             title: "Symbiont makes compost",
-            description: "Nutrients Boost Poop",
+            description: "Nutrients Boost PEGI 18 Boosts",
             cost: new Decimal(50),
             currencyDisplayName: "Shared Nutrients",
             currencyInternalName: "nutrients",
